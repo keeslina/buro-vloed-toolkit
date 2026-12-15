@@ -1,0 +1,98 @@
+/* ACFE Vervanger – admin-opmaak */
+
+/* Code editor */
+.acfev-code-editor .CodeMirror {
+	height: auto;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	font-size: 13px;
+}
+.acfev-code-editor .CodeMirror-scroll {
+	min-height: inherit;
+	max-height: inherit;
+}
+
+/* Advanced link */
+.acfev-link {
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: #fff;
+}
+.acfev-link__summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 8px;
+}
+.acfev-link__preview {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.acfev-link__preview .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	vertical-align: text-bottom;
+	color: #646970;
+}
+.acfev-link__muted {
+	color: #646970;
+}
+.acfev-link__clear {
+	color: #b32d2e;
+	text-decoration: none;
+}
+.acfev-link.is-empty .acfev-link__clear {
+	display: none;
+}
+.acfev-link__panel {
+	display: none;
+	border-top: 1px solid #f0f0f1;
+	padding: 8px;
+}
+.acfev-link.is-open .acfev-link__panel {
+	display: block;
+}
+.acfev-link__row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 6px;
+}
+.acfev-link__row > label:first-child {
+	flex: 0 0 80px;
+	font-weight: 500;
+}
+.acfev-link__row > input[type="text"],
+.acfev-link__row > select,
+.acfev-link__row > .select2-container {
+	flex: 1;
+	min-width: 0;
+}
+.acfev-link__row--url,
+.acfev-link__row--post,
+.acfev-link__row--term {
+	display: none;
+}
+.acfev-link[data-type="url"] .acfev-link__row--url,
+.acfev-link[data-type="post"] .acfev-link__row--post,
+.acfev-link[data-type="term"] .acfev-link__row--term {
+	display: flex;
+}
+.acfev-link__target-label {
+	margin-left: 88px;
+}
+
+/* Repeater: gestileerde knop "Rij toevoegen" */
+.acfev-repeater-stylised-button > .acf-input > .acf-repeater > .acf-actions {
+	text-align: center;
+}
+.acfev-repeater-stylised-button > .acf-input > .acf-repeater > .acf-actions .acf-button {
+	display: block;
+	width: 100%;
+	float: none;
+	text-align: center;
+}

@@ -1,0 +1,23 @@
+name: Release-zip bouwen
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip maken met map acfe-vervanger/
+        run: |
+          mkdir -p build/acfe-vervanger
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'build' --exclude 'README.md' --exclude 'TESTPLAN.md' ./ build/acfe-vervanger/
+          cd build && zip -r acfe-vervanger.zip acfe-vervanger
+      - name: Zip aan de release hangen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" build/acfe-vervanger.zip --clobber
