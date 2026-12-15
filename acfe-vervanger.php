@@ -8,6 +8,12 @@
  * Author:            Kees
  * Update URI:        https://github.com/keeslina/acfe-vervanger
  * Text Domain:       acfe-vervanger
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ *
+ * Deze plugin is geen onderdeel van ACF Extended en wordt niet door de makers daarvan ondersteund.
+ * Hij bootst alleen de veldtypes en instellingen na, zodat bestaande veldgroepen en opgeslagen
+ * waarden blijven werken. ACF Extended is ook GPL-gelicenseerd.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -18,9 +24,7 @@ define( 'ACFEV_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ACFEV_URL', plugin_dir_url( __FILE__ ) );
 
 /*
- * Updates vanuit GitHub (Plugin Update Checker).
- * Voor een privé-repository zet je in wp-config.php:
- *   define( 'ACFEV_GITHUB_TOKEN', 'github_pat_...' );
+ * Updates vanuit GitHub (Plugin Update Checker). De repository is openbaar, dus er is geen token nodig.
  */
 require_once ACFEV_DIR . 'includes/updater.php';
 

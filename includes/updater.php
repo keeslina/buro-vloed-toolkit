@@ -7,9 +7,9 @@
  *  2. Commit, push en maak op GitHub een release met tag v1.x.x.
  *  3. Sites zien de update binnen 12 uur in Dashboard > Updates (of direct via "Opnieuw controleren").
  *
- * Privé-repository: zet in wp-config.php van elke site
+ * De repository is openbaar: er is geen token nodig. Wordt hij ooit weer privé, dan kan per site
+ * in wp-config.php een token met alleen "Contents: read" gezet worden:
  *   define( 'ACFEV_GITHUB_TOKEN', 'github_pat_...' );
- * met een fine-grained token dat alleen "Contents: read" heeft op deze repository.
  */
 
 defined( 'ABSPATH' ) || exit;

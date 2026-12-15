@@ -23,11 +23,7 @@ Zolang ACF Extended actief is, laadt de vervanger niets (alleen de scanner). Na 
 
 1. Download `acfe-vervanger.zip` bij de laatste [release](../../releases).
 2. Plugins › Nieuwe plugin › Plugin uploaden.
-3. Omdat de repository privé is, zet je in `wp-config.php`:
-   ```php
-   define( 'ACFEV_GITHUB_TOKEN', 'github_pat_...' );
-   ```
-   Gebruik een fine-grained token met alleen **Contents: read** op deze repository. Zonder token werkt de plugin wel, maar komen er geen updates binnen.
+3. Klaar. Updates komen vanzelf binnen via Dashboard › Updates; er is geen token nodig.
 
 ## Nieuwe versie uitbrengen
 
@@ -39,3 +35,9 @@ Zolang ACF Extended actief is, laadt de vervanger niets (alleen de scanner). Na 
 ## Overstappen per site
 
 Zie [TESTPLAN.md](TESTPLAN.md).
+
+## Licentie
+
+GPL-2.0-or-later, zie [LICENSE](LICENSE). Plugin Update Checker (in `lib/`) valt onder de MIT-licentie.
+
+Deze plugin staat los van ACF Extended en wordt niet door de makers daarvan ondersteund. Hij gebruikt dezelfde veldtype-namen (`acfe_*`) alleen zodat bestaande veldgroepen blijven werken.
