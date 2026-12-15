@@ -14,9 +14,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Zip maken met map acfe-vervanger/
         run: |
-          mkdir -p build/acfe-vervanger
-          rsync -a --exclude '.git' --exclude '.github' --exclude 'build' --exclude 'README.md' --exclude 'TESTPLAN.md' ./ build/acfe-vervanger/
-          cd build && zip -r acfe-vervanger.zip acfe-vervanger
+          mkdir -p build
+          git archive --format=zip --prefix=acfe-vervanger/ -o build/acfe-vervanger.zip HEAD
       - name: Zip aan de release hangen
         env:
           GH_TOKEN: ${{ github.token }}
