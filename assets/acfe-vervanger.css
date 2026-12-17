@@ -96,3 +96,40 @@
 	float: none;
 	text-align: center;
 }
+
+/* Bestandsveld met meerdere bestanden */
+.acfev-files__list {
+	margin: 0 0 8px;
+}
+.acfev-files__item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 8px;
+	margin: 0 0 4px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	cursor: move;
+}
+.acfev-files__item img {
+	width: 24px;
+	height: auto;
+}
+.acfev-files__title {
+	font-weight: 600;
+}
+.acfev-files__name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.acfev-files__size {
+	color: #646970;
+}
+.acfev-files__remove.acf-icon {
+	position: static;
+	flex: 0 0 auto;
+}

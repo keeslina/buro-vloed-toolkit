@@ -270,4 +270,84 @@
 		return init;
 	});
 
+
+	/* ------------------------------------------------------------------
+	 * Bestandsveld met meerdere bestanden
+	 * ------------------------------------------------------------------ */
+	function fileItem(name, attachment) {
+		var a = attachment;
+		var size = a.filesizeHumanReadable || '';
+		var icon = a.icon || '';
+		return $(
+			'<li class="acfev-files__item" data-id="' + a.id + '">' +
+				'<input type="hidden" name="' + acf.escAttr(name) + '[]" value="' + a.id + '" />' +
+				'<img src="' + acf.escAttr(icon) + '" alt="" />' +
+				'<span class="acfev-files__title">' + acf.escHtml(a.title || '') + '</span>' +
+				'<a class="acfev-files__name" href="' + acf.escAttr(a.url || '#') + '" target="_blank">' + acf.escHtml(a.filename || '') + '</a>' +
+				'<span class="acfev-files__size">' + acf.escHtml(size) + '</span>' +
+				'<a href="#" class="acfev-files__remove acf-icon -cancel small"></a>' +
+			'</li>'
+		);
+	}
+
+	acf.addAction('new_field/type=file', function (field) {
+		var $wrap = field.$el.find('.acfev-files').first();
+		if (!$wrap.length || $wrap.data('acfevReady') || inClone(field.$el)) {
+			return;
+		}
+		$wrap.data('acfevReady', true);
+
+		var $list = $wrap.find('.acfev-files__list');
+		var name = $wrap.data('name');
+		var max = parseInt($wrap.data('max'), 10) || 0;
+
+		if ($.fn.sortable) {
+			$list.sortable({ items: '> li', cursor: 'move', tolerance: 'pointer', stop: function () { $list.trigger('change'); } });
+		}
+
+		$wrap.on('click', '.acfev-files__remove', function (e) {
+			e.preventDefault();
+			$(this).closest('li').remove();
+			$list.trigger('change');
+		});
+
+		$wrap.on('click', '.acfev-files__add', function (e) {
+			e.preventDefault();
+			if (!window.wp || !wp.media) {
+				return;
+			}
+			var library = { };
+			var mimes = String($wrap.data('mime_types') || '');
+			if (mimes) {
+				library.type = mimes.split(',').map(function (m) { return $.trim(m); }).filter(Boolean);
+			}
+			if ($wrap.data('library') === 'uploadedTo' && acf.get('post_id')) {
+				library.uploadedTo = acf.get('post_id');
+			}
+
+			var frame = wp.media({
+				title: $(this).text(),
+				multiple: 'add',
+				library: library,
+				button: { text: $(this).text() }
+			});
+
+			frame.on('select', function () {
+				frame.state().get('selection').each(function (attachment) {
+					var a = attachment.toJSON();
+					if ($list.find('li[data-id="' + a.id + '"]').length) {
+						return;
+					}
+					if (max && $list.children('li').length >= max) {
+						return;
+					}
+					$list.append(fileItem(name, a));
+				});
+				$list.trigger('change');
+			});
+
+			frame.open();
+		});
+	});
+
 })(jQuery);

@@ -15,6 +15,7 @@ Eigen WordPress-plugin die de onderdelen van ACF Extended vervangt die op onze s
 | `acfe_advanced_link` | veldtype | URL, bericht of term; zelfde opslag als ACFE |
 | Wysiwyg: hoogte, min-hoogte, meegroeien, eigen knoppenbalk | instelling | `source_code` en `wp_add_media` uit ACFE-knoppenbalken worden overgeslagen |
 | Repeater: gestileerde knop | instelling | alleen opmaak |
+| Bestandsveld: meerdere bestanden (`multiple`, min, max) | instelling | get_field() geeft een lijst bestanden terug, zoals ACFE |
 | Gereedschap › ACFE Vervanger | scanner | toont per site wat er van ACFE gebruikt wordt en of het ondersteund is |
 
 Zolang ACF Extended actief is, laadt de vervanger niets (alleen de scanner). Na het deactiveren van ACF Extended neemt de vervanger het direct over. De opslag in de database blijft gelijk, dus er hoeft niets gemigreerd te worden.

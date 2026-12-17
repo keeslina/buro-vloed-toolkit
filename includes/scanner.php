@@ -32,6 +32,11 @@ if ( ! class_exists( 'ACFEV_Scanner' ) ) {
 			'acfe_repeater_stylised_button',
 		);
 
+		/** Instellingen op gewone ACF-velden die ACFE toevoegt en die de vervanger ondersteunt: [veldtype, sleutel]. */
+		const SUPPORTED_EXTRAS = array(
+			array( 'file', 'multiple' ),
+		);
+
 		/** Instellingen zonder effect (alleen opmaak van ACFE's eigen schermen of standaardwaarden). */
 		const HARMLESS_SETTINGS = array(
 			'acfe_advanced',
@@ -118,6 +123,11 @@ if ( ! class_exists( 'ACFEV_Scanner' ) ) {
 					}
 				}
 
+				// ACFE-opties op gewone ACF-velden zonder acfe-voorvoegsel.
+				if ( in_array( $type, array( 'file', 'image' ), true ) && ! empty( $field['multiple'] ) ) {
+					$this->add_setting( $type . ': multiple', $group_title );
+				}
+
 				if ( ! empty( $field['sub_fields'] ) ) {
 					$this->scan_fields( $field['sub_fields'], $group_title );
 				}
@@ -153,6 +163,11 @@ if ( ! class_exists( 'ACFEV_Scanner' ) ) {
 
 		private function status( $key ) {
 			$plain = preg_replace( '/^groep: /', '', $key );
+			foreach ( self::SUPPORTED_EXTRAS as $extra ) {
+				if ( $plain === $extra[0] . ': ' . $extra[1] ) {
+					return array( 'ok', 'Ondersteund' );
+				}
+			}
 			if ( in_array( $plain, self::SUPPORTED_SETTINGS, true ) ) {
 				return array( 'ok', 'Ondersteund' );
 			}
