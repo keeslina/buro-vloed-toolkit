@@ -11,7 +11,7 @@
  *     'title'  => ingevulde linktekst,
  *     'name'   => naam van het gekozen bericht/term (of de URL),
  *     'url'    => de uiteindelijke URL,
- *     'target' => true als "nieuw venster" aan staat,
+ *     'target' => '_blank' als "nieuw venster" aan staat, anders '',
  *     'post'   => bericht-ID (bij type post),
  *     'term'   => term-ID (bij type term),
  *     'value'  => bericht-ID, term-ID of URL,
@@ -289,13 +289,28 @@ if ( ! class_exists( 'ACFEV_Field_Advanced_Link' ) ) {
 				return false;
 			}
 
-			$v    = $this->parse_value( $value );
+			$v = $this->parse_value( $value );
+
+			// Ook afwijkende opslag accepteren (bijv. 'value' of 'post_id' in plaats van 'post').
+			if ( 'post' === $v['type'] && empty( $v['post'] ) ) {
+				$v['post'] = $value['value'] ?? ( $value['post_id'] ?? '' );
+			}
+			if ( 'term' === $v['type'] && empty( $v['term'] ) ) {
+				$v['term'] = $value['value'] ?? ( $value['term_id'] ?? '' );
+			}
+			if ( is_array( $v['post'] ) ) {
+				$v['post'] = reset( $v['post'] );
+			}
+			if ( is_array( $v['term'] ) ) {
+				$v['term'] = reset( $v['term'] );
+			}
+
 			$link = array(
 				'type'   => $v['type'],
 				'title'  => $v['title'],
 				'name'   => '',
 				'url'    => '',
-				'target' => (bool) $v['target'],
+				'target' => $v['target'] ? '_blank' : '',
 				'post'   => '',
 				'term'   => '',
 				'value'  => '',

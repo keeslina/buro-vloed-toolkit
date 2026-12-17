@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       ACFE Vervanger
  * Description:       Eigen nabouw van de ACF Extended-velden en -instellingen die op onze sites gebruikt worden, zodat ACF Extended niet meer nodig is. Vereist ACF Pro.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Kees
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ACFEV_VERSION', '1.0.0' );
+define( 'ACFEV_VERSION', '1.0.1' );
 define( 'ACFEV_FILE', __FILE__ );
 define( 'ACFEV_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ACFEV_URL', plugin_dir_url( __FILE__ ) );
