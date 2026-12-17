@@ -3,7 +3,7 @@
  * Veldtype acfe_advanced_link: link naar een eigen URL, een bericht/pagina of een term.
  *
  * Opslag (gelijk aan ACFE):
- *   array( 'type' => 'url'|'post'|'term', 'url' => '', 'post' => ID, 'term' => ID, 'title' => '', 'target' => '1'|'' )
+ *   array( 'type' => 'url'|'post'|'term', 'value' => URL of ID, 'title' => '', 'target' => true|false )
  *
  * Teruggegeven waarde (get_field):
  *   array(
@@ -76,16 +76,33 @@ if ( ! class_exists( 'ACFEV_Field_Advanced_Link' ) ) {
 			) );
 		}
 
+		/**
+		 * Opgeslagen waarde omzetten naar losse velden voor het formulier.
+		 * ACFE slaat op als type + value; oudere/afwijkende opslag met url/post/term wordt ook gelezen.
+		 */
 		private function parse_value( $value ) {
 			$value = is_array( $value ) ? $value : array();
-			return wp_parse_args( $value, array(
-				'type'   => 'url',
-				'url'    => '',
-				'post'   => '',
-				'term'   => '',
-				'title'  => '',
-				'target' => '',
-			) );
+			$v     = array(
+				'type'   => ! empty( $value['type'] ) ? $value['type'] : 'url',
+				'url'    => $value['url'] ?? '',
+				'post'   => $value['post'] ?? ( $value['post_id'] ?? '' ),
+				'term'   => $value['term'] ?? ( $value['term_id'] ?? '' ),
+				'title'  => $value['title'] ?? '',
+				'target' => ! empty( $value['target'] ) && '0' !== $value['target'],
+			);
+
+			if ( isset( $value['value'] ) && '' !== $value['value'] && null !== $value['value'] ) {
+				$raw = is_array( $value['value'] ) ? reset( $value['value'] ) : $value['value'];
+				if ( 'post' === $v['type'] && empty( $v['post'] ) ) {
+					$v['post'] = $raw;
+				} elseif ( 'term' === $v['type'] && empty( $v['term'] ) ) {
+					$v['term'] = $raw;
+				} elseif ( 'url' === $v['type'] && '' === $v['url'] ) {
+					$v['url'] = $raw;
+				}
+			}
+
+			return $v;
 		}
 
 		private function post_label( $post_id ) {
@@ -261,15 +278,15 @@ if ( ! class_exists( 'ACFEV_Field_Advanced_Link' ) ) {
 				return $value;
 			}
 
-			$v = $this->parse_value( $value );
+			$v    = $this->parse_value( $value );
+			$type = in_array( $v['type'], array( 'url', 'post', 'term' ), true ) ? $v['type'] : 'url';
 
+			// Zelfde opslag als ACFE, zodat terugschakelen naar ACFE altijd kan.
 			return array(
-				'type'   => in_array( $v['type'], array( 'url', 'post', 'term' ), true ) ? $v['type'] : 'url',
-				'url'    => 'url' === $v['type'] ? trim( $v['url'] ) : '',
-				'post'   => 'post' === $v['type'] ? $v['post'] : '',
-				'term'   => 'term' === $v['type'] ? $v['term'] : '',
-				'title'  => $v['title'],
-				'target' => $v['target'] ? '1' : '',
+				'type'   => $type,
+				'value'  => 'url' === $type ? trim( (string) $v['url'] ) : (string) $v[ $type ],
+				'title'  => (string) $v['title'],
+				'target' => (bool) $v['target'],
 			);
 		}
 
@@ -290,20 +307,6 @@ if ( ! class_exists( 'ACFEV_Field_Advanced_Link' ) ) {
 			}
 
 			$v = $this->parse_value( $value );
-
-			// Ook afwijkende opslag accepteren (bijv. 'value' of 'post_id' in plaats van 'post').
-			if ( 'post' === $v['type'] && empty( $v['post'] ) ) {
-				$v['post'] = $value['value'] ?? ( $value['post_id'] ?? '' );
-			}
-			if ( 'term' === $v['type'] && empty( $v['term'] ) ) {
-				$v['term'] = $value['value'] ?? ( $value['term_id'] ?? '' );
-			}
-			if ( is_array( $v['post'] ) ) {
-				$v['post'] = reset( $v['post'] );
-			}
-			if ( is_array( $v['term'] ) ) {
-				$v['term'] = reset( $v['term'] );
-			}
 
 			$link = array(
 				'type'   => $v['type'],
