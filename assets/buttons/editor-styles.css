@@ -1,0 +1,14 @@
+/* Buro Vloed Toolkit – knoppen zichtbaar maken in de klassieke editor (TinyMCE). */
+a.button,
+a.button-primary {
+	display: inline-block;
+	padding: 0.4em 0.8em;
+	border: 1px solid #666;
+	color: #666;
+	text-decoration: none;
+}
+
+a.button-primary {
+	background-color: #666;
+	color: #fff;
+}
