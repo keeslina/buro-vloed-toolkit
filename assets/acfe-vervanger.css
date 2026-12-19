@@ -97,6 +97,17 @@
 	text-align: center;
 }
 
+/* Flexible content: gestileerde knop "Layout toevoegen" */
+.acfev-fc-stylised-button > .acf-input > .acf-flexible-content > .acf-actions {
+	text-align: center;
+}
+.acfev-fc-stylised-button > .acf-input > .acf-flexible-content > .acf-actions .acf-button {
+	display: block;
+	width: 100%;
+	float: none;
+	text-align: center;
+}
+
 /* Bestandsveld met meerdere bestanden */
 .acfev-files__list {
 	margin: 0 0 8px;

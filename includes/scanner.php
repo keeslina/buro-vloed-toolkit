@@ -30,6 +30,8 @@ if ( ! class_exists( 'ACFEV_Scanner' ) ) {
 			'acfe_wysiwyg_custom_toolbar',
 			'acfe_wysiwyg_toolbar_buttons',
 			'acfe_repeater_stylised_button',
+			'acfe_flexible_stylised_button',
+			'acfe_flexible_layouts_state',
 		);
 
 		/** Instellingen op gewone ACF-velden die ACFE toevoegt en die de vervanger ondersteunt: [veldtype, sleutel]. */
@@ -47,6 +49,8 @@ if ( ! class_exists( 'ACFEV_Scanner' ) ) {
 			'acfe_flexible_modal_edit',
 			'acfe_flexible_modal_settings',
 			'acfe_flexible_grid',
+			'acfe_flexible_advanced',
+			'acfe_flexible_remove_top_actions',
 			'acfe_form',
 			'acfe_note',
 			'acfe_display_title',

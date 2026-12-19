@@ -100,5 +100,6 @@ function acfev_boot() {
 	require_once ACFEV_DIR . 'includes/field-advanced-link.php';
 	require_once ACFEV_DIR . 'includes/setting-wysiwyg.php';
 	require_once ACFEV_DIR . 'includes/setting-repeater.php';
+	require_once ACFEV_DIR . 'includes/setting-flexible.php';
 	require_once ACFEV_DIR . 'includes/setting-file-multiple.php';
 }
