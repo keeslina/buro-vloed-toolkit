@@ -15,7 +15,7 @@
 defined( 'ABSPATH' ) || exit;
 
 if ( ! defined( 'ACFEV_REPO_URL' ) ) {
-	define( 'ACFEV_REPO_URL', 'https://github.com/keeslina/acfe-vervanger/' );
+	define( 'ACFEV_REPO_URL', 'https://github.com/keeslina/buro-vloed-toolkit/' );
 }
 
 require_once ACFEV_DIR . 'lib/plugin-update-checker/plugin-update-checker.php';

@@ -7,7 +7,7 @@
  * Requires PHP:      7.4
  * Author:            Buro Vloed
  * Author URI:        https://www.burovloed.nl/
- * Update URI:        https://github.com/keeslina/acfe-vervanger
+ * Update URI:        https://github.com/keeslina/buro-vloed-toolkit
  * Text Domain:       acfe-vervanger
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
