@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Buro Vloed Toolkit
  * Description:       Vaste uitbreidingen voor onze sites in één plugin: vervanging van de ACF Extended-velden, extra knopstijlen in de editor en verbeteringen voor ACF-blokken. Elk onderdeel staat apart aan of uit onder Instellingen › Buro Vloed Toolkit.
- * Version:           2.0.2
+ * Version:           2.0.3
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Buro Vloed
@@ -22,7 +22,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ACFEV_VERSION', '2.0.2' );
+define( 'ACFEV_VERSION', '2.0.3' );
 define( 'ACFEV_FILE', __FILE__ );
 define( 'ACFEV_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ACFEV_URL', plugin_dir_url( __FILE__ ) );
