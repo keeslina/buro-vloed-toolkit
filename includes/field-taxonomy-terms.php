@@ -19,7 +19,8 @@ if ( ! class_exists( 'ACFEV_Field_Taxonomy_Terms' ) ) {
 			$this->category = 'relational';
 			$this->defaults = array_merge( $this->choice_defaults(), array(
 				'taxonomy'      => array(),
-				'allow_terms'   => '',
+				'field_type'    => 'checkbox', // Zelfde standaard als ACFE.
+				'allow_terms'   => array(),
 				'allow_level'   => '',
 				'return_format' => 'id',
 				'save_terms'    => 0,
@@ -40,6 +41,18 @@ if ( ! class_exists( 'ACFEV_Field_Taxonomy_Terms' ) ) {
 				'ui'           => 1,
 				'allow_null'   => 1,
 				'placeholder'  => __( 'All taxonomies', 'acf' ),
+			) );
+
+			acf_render_field_setting( $field, array(
+				'label'        => __( 'Allow Terms', 'acf' ),
+				'instructions' => __( 'Alleen deze termen tonen. Leeg laten voor alle termen.', 'acfe-vervanger' ),
+				'type'         => 'select',
+				'name'         => 'allow_terms',
+				'choices'      => $this->get_allow_terms_choices( $field ),
+				'multiple'     => 1,
+				'ui'           => 1,
+				'allow_null'   => 1,
+				'placeholder'  => __( 'All terms', 'acf' ),
 			) );
 
 			acf_render_field_setting( $field, array(
@@ -89,9 +102,127 @@ if ( ! class_exists( 'ACFEV_Field_Taxonomy_Terms' ) ) {
 			return array_values( array_filter( $taxonomies, 'taxonomy_exists' ) );
 		}
 
+		/**
+		 * Keuzes voor de instelling "Allow Terms", in het formaat van ACFE:
+		 * all_{taxonomie}, all_{taxonomie}|{niveau}, {term-ID}, {term-ID}_childs, {term-ID}_all_childs.
+		 */
+		private function get_allow_terms_choices( $field ) {
+			$choices = array();
+
+			foreach ( $this->get_taxonomies( $field ) as $taxonomy ) {
+				$tax_object = get_taxonomy( $taxonomy );
+				$label      = $tax_object ? $tax_object->label : $taxonomy;
+				$terms      = get_terms( array( 'taxonomy' => $taxonomy, 'hide_empty' => false ) );
+				$group      = array( 'all_' . $taxonomy => sprintf( '(Alle %s)', $label ) );
+
+				if ( is_wp_error( $terms ) ) {
+					$terms = array();
+				}
+
+				$max_depth = 0;
+				foreach ( $this->sort_hierarchical( $terms ) as $item ) {
+					list( $term, $depth ) = $item;
+					$max_depth            = max( $max_depth, $depth );
+				}
+				if ( is_taxonomy_hierarchical( $taxonomy ) ) {
+					for ( $i = 1; $i <= $max_depth + 1; $i++ ) {
+						$group[ 'all_' . $taxonomy . '|' . $i ] = sprintf( '(Alle %s, niveau %d)', $label, $i );
+					}
+				}
+
+				foreach ( $this->sort_hierarchical( $terms ) as $item ) {
+					list( $term, $depth ) = $item;
+					$name                 = str_repeat( '- ', $depth ) . $term->name;
+					$group[ (string) $term->term_id ] = $name;
+					if ( is_taxonomy_hierarchical( $taxonomy ) ) {
+						$group[ $term->term_id . '_childs' ]     = $name . ' (directe subtermen)';
+						$group[ $term->term_id . '_all_childs' ] = $name . ' (alle subtermen)';
+					}
+				}
+
+				$choices[ $label ] = $group;
+			}
+
+			// Opgeslagen waarden die (nu) niet bestaan toch tonen, zodat ze niet stilletjes verdwijnen.
+			foreach ( (array) $field['allow_terms'] as $id ) {
+				$found = false;
+				foreach ( $choices as $group ) {
+					if ( isset( $group[ $id ] ) ) {
+						$found = true;
+						break;
+					}
+				}
+				if ( ! $found && '' !== (string) $id ) {
+					$choices[ __( 'Overig', 'acfe-vervanger' ) ][ $id ] = $id;
+				}
+			}
+
+			return $choices;
+		}
+
+		/**
+		 * Termen die door "Allow Terms" toegestaan zijn (null = geen beperking).
+		 */
+		private function get_allowed_term_ids( $field ) {
+			$rules = array_filter( array_map( 'strval', (array) $field['allow_terms'] ), 'strlen' );
+			if ( empty( $rules ) ) {
+				return null;
+			}
+
+			$taxonomies = $this->get_taxonomies( $field );
+			$allowed    = array();
+
+			foreach ( $rules as $rule ) {
+				if ( 0 === strpos( $rule, 'all_' ) ) {
+					$taxonomy = substr( $rule, 4 );
+					$level    = 0;
+					if ( false !== strpos( $taxonomy, '|' ) ) {
+						list( $taxonomy, $level ) = explode( '|', $taxonomy, 2 );
+						$level                    = (int) $level;
+					}
+					if ( ! in_array( $taxonomy, $taxonomies, true ) ) {
+						continue;
+					}
+					$terms = get_terms( array( 'taxonomy' => $taxonomy, 'hide_empty' => false ) );
+					if ( is_wp_error( $terms ) ) {
+						continue;
+					}
+					foreach ( $terms as $term ) {
+						if ( ! $level || count( get_ancestors( $term->term_id, $taxonomy, 'taxonomy' ) ) + 1 === $level ) {
+							$allowed[ (int) $term->term_id ] = true;
+						}
+					}
+				} elseif ( '_all_childs' === substr( $rule, -11 ) ) {
+					$term = get_term( (int) substr( $rule, 0, -11 ) );
+					if ( $term && ! is_wp_error( $term ) && in_array( $term->taxonomy, $taxonomies, true ) ) {
+						$children = get_term_children( $term->term_id, $term->taxonomy );
+						foreach ( is_wp_error( $children ) ? array() : $children as $child ) {
+							$allowed[ (int) $child ] = true;
+						}
+					}
+				} elseif ( '_childs' === substr( $rule, -7 ) ) {
+					$term = get_term( (int) substr( $rule, 0, -7 ) );
+					if ( $term && ! is_wp_error( $term ) && in_array( $term->taxonomy, $taxonomies, true ) ) {
+						$children = get_terms( array( 'taxonomy' => $term->taxonomy, 'parent' => $term->term_id, 'hide_empty' => false, 'fields' => 'ids' ) );
+						foreach ( is_wp_error( $children ) ? array() : $children as $child ) {
+							$allowed[ (int) $child ] = true;
+						}
+					}
+				} elseif ( is_numeric( $rule ) ) {
+					$term = get_term( (int) $rule );
+					if ( $term && ! is_wp_error( $term ) && in_array( $term->taxonomy, $taxonomies, true ) ) {
+						$allowed[ (int) $term->term_id ] = true;
+					}
+				}
+			}
+
+			return $allowed;
+		}
+
 		protected function get_choices( $field ) {
 			$taxonomies = $this->get_taxonomies( $field );
 			$level      = (int) $field['allow_level'];
+			$allowed    = $this->get_allowed_term_ids( $field );
 			$choices    = array();
 
 			foreach ( $taxonomies as $taxonomy ) {
@@ -110,8 +241,15 @@ if ( ! class_exists( 'ACFEV_Field_Taxonomy_Terms' ) ) {
 					if ( $level && ( $depth + 1 ) !== $level ) {
 						continue;
 					}
+					if ( null !== $allowed && ! isset( $allowed[ (int) $term->term_id ] ) ) {
+						continue;
+					}
 					$prefix                     = $level ? '' : str_repeat( '- ', $depth );
 					$group[ (string) $term->term_id ] = $prefix . $term->name;
+				}
+
+				if ( empty( $group ) ) {
+					continue;
 				}
 
 				if ( count( $taxonomies ) > 1 ) {
@@ -224,12 +362,16 @@ if ( ! class_exists( 'ACFEV_Field_Taxonomy_Terms' ) ) {
 			return null;
 		}
 
+		/**
+		 * Zelfde als ACFE: een opgeslagen lijst blijft een lijst, een losse waarde blijft los
+		 * (ongeacht de weergave). Return "id" geeft de opgeslagen waarde terug zoals ACFE.
+		 * Verwijderde termen worden overgeslagen.
+		 */
 		public function format_value( $value, $post_id, $field ) {
 			if ( empty( $value ) ) {
 				return $value;
 			}
 
-			$value    = $this->normalize_value( $value, $field );
 			$is_array = is_array( $value );
 			$output   = array();
 
@@ -243,7 +385,7 @@ if ( ! class_exists( 'ACFEV_Field_Taxonomy_Terms' ) ) {
 				} elseif ( 'name' === $field['return_format'] ) {
 					$output[] = $term->name;
 				} else {
-					$output[] = (int) $term->term_id;
+					$output[] = is_numeric( $v ) ? $v : (string) $term->term_id;
 				}
 			}
 
