@@ -4,8 +4,8 @@
 
 Neem een kopie van een site met de meeste ACFE-velden (abn heeft ze bijna allemaal, facil heeft `acfe_taxonomy_terms`). Gebruik een staging-kopie of een lokale kopie (bijvoorbeeld met Local).
 
-1. Installeer ACFE Vervanger terwijl ACF Extended nog aan staat.
-2. Open **Gereedschap › ACFE Vervanger** en kijk of de conclusie groen is.
+1. Installeer de Buro Vloed Toolkit terwijl ACF Extended nog aan staat.
+2. Open **Gereedschap › ACFE-controle** en kijk of de conclusie groen is.
 3. Maak van een paar pagina's met veel blokken een screenshot van de voorkant.
 4. Deactiveer ACF Extended.
 5. Loop onderstaande checklist af.
@@ -35,9 +35,18 @@ Neem een kopie van een site met de meeste ACFE-velden (abn heeft ze bijna allema
 ## 3. Uitrol naar live
 
 Per site:
-1. Installeer ACFE Vervanger (ACF Extended nog aan).
+1. Installeer de Buro Vloed Toolkit (ACF Extended nog aan).
 2. Controleer de scanner. Is er iets rood, stop en meld het.
 3. Deactiveer ACF Extended en controleer een paar pagina's.
 4. Werkt alles, verwijder ACF Extended.
 
 Terugdraaien kan altijd door ACF Extended weer te activeren: de opslag is gelijk gebleven.
+
+## 4. Editorknoppen en ACF-blokken (vanaf 2.0)
+
+Na de update of installatie, per site:
+- [ ] Staat er een gele melding over **Advanced Buttons**? Deactiveer en verwijder die plugin. Controleer onder Instellingen › Buro Vloed Toolkit of de knopstijlen zijn overgenomen.
+- [ ] Staat er een gele melding over de **oude ACF-blokfix**? Haal `my_custom_function_to_bump_the_block_version` en het script eronder uit `functions.php` van het thema.
+- [ ] Link invoegen in een wysiwyg-veld: het volledige linkvenster opent, met de keuzelijst Stijl. De gekozen stijl komt als class op de link.
+- [ ] Een ACF-blok aanklikken en een nieuw ACF-blok toevoegen: de uitgebreide editor opent vanzelf. Klikken op een gewone alinea doet niets.
+- [ ] Blokvelden staan niet in de zijbalk; de knop om de uitgebreide editor te openen wel. Veldgroepen van de pagina zelf staan nog in de zijbalk.

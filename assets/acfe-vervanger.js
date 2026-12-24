@@ -350,4 +350,11 @@
 		});
 	});
 
+	// Flexible content: bestaande layouts dichtgeklapt tonen (acfe_flexible_layouts_state = collapse).
+	acf.addAction('new_field/type=flexible_content', function (field) {
+		if (field.$el.hasClass('acfev-fc-collapse')) {
+			field.$el.find('> .acf-input > .acf-flexible-content > .values > .layout').addClass('-collapsed');
+		}
+	});
+
 })(jQuery);

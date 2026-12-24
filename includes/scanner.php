@@ -1,6 +1,6 @@
 <?php
 /**
- * Gereedschap > ACFE Vervanger: controleert welke ACFE-velden, -instellingen en -modules
+ * Gereedschap > ACFE-controle (Buro Vloed Toolkit): controleert welke ACFE-velden, -instellingen en -modules
  * op deze site gebruikt worden en of de vervanger die ondersteunt.
  * Werkt ook als ACF Extended nog actief is, zodat je vóór de overstap kunt controleren.
  */
@@ -30,6 +30,8 @@ if ( ! class_exists( 'ACFEV_Scanner' ) ) {
 			'acfe_wysiwyg_custom_toolbar',
 			'acfe_wysiwyg_toolbar_buttons',
 			'acfe_repeater_stylised_button',
+			'acfe_flexible_stylised_button',
+			'acfe_flexible_layouts_state',
 		);
 
 		/** Instellingen op gewone ACF-velden die ACFE toevoegt en die de vervanger ondersteunt: [veldtype, sleutel]. */
@@ -47,6 +49,8 @@ if ( ! class_exists( 'ACFEV_Scanner' ) ) {
 			'acfe_flexible_modal_edit',
 			'acfe_flexible_modal_settings',
 			'acfe_flexible_grid',
+			'acfe_flexible_advanced',
+			'acfe_flexible_remove_top_actions',
 			'acfe_form',
 			'acfe_note',
 			'acfe_display_title',
@@ -74,7 +78,7 @@ if ( ! class_exists( 'ACFEV_Scanner' ) ) {
 		}
 
 		public function menu() {
-			add_management_page( 'ACFE Vervanger', 'ACFE Vervanger', 'manage_options', 'acfe-vervanger', array( $this, 'page' ) );
+			add_management_page( 'ACFE-controle', 'ACFE-controle', 'manage_options', 'acfe-vervanger', array( $this, 'page' ) );
 		}
 
 		/** Is een instellingswaarde echt "aan"? */
@@ -191,15 +195,22 @@ if ( ! class_exists( 'ACFEV_Scanner' ) ) {
 		public function page() {
 			global $wpdb;
 
+			if ( ! function_exists( 'acf_get_field_groups' ) ) {
+				echo '<div class="wrap"><h1>ACFE-controle</h1><p>ACF Pro is niet actief op deze site, er valt niets te controleren.</p></div>';
+				return;
+			}
+
 			$this->scan();
 			$problems = 0;
 
-			echo '<div class="wrap"><h1>ACFE Vervanger &ndash; controle</h1>';
+			echo '<div class="wrap"><h1>ACFE-controle <small style="font-size:13px;font-weight:400">(' . esc_html( BVT_NAME ) . ')</small></h1>';
 
-			if ( class_exists( 'ACFE' ) ) {
-				echo '<div class="notice notice-info inline"><p>ACF Extended is nog actief. De vervanger staat uit tot je ACF Extended deactiveert.</p></div>';
+			if ( ! bvt_module_on( 'acfe' ) ) {
+				echo '<div class="notice notice-warning inline"><p>De module ACF Extended-velden staat uit. Zet hem aan onder <a href="' . esc_url( bvt_settings_url() ) . '">Instellingen › ' . esc_html( BVT_NAME ) . '</a> voordat je ACF Extended deactiveert.</p></div>';
+			} elseif ( class_exists( 'ACFE' ) ) {
+				echo '<div class="notice notice-info inline"><p>ACF Extended is nog actief. De vervanging staat uit tot je ACF Extended deactiveert.</p></div>';
 			} else {
-				echo '<div class="notice notice-success inline"><p>De vervanger is actief.</p></div>';
+				echo '<div class="notice notice-success inline"><p>De vervanging van de ACFE-velden is actief.</p></div>';
 			}
 
 			// Veldtypes.
