@@ -363,9 +363,11 @@ if ( ! class_exists( 'ACFEV_Field_Taxonomy_Terms' ) ) {
 		}
 
 		/**
-		 * Zelfde als ACFE: een opgeslagen lijst blijft een lijst, een losse waarde blijft los
-		 * (ongeacht de weergave). Return "id" geeft de opgeslagen waarde terug zoals ACFE.
-		 * Verwijderde termen worden overgeslagen.
+		 * Precies zoals ACFE: een opgeslagen lijst blijft een lijst, een losse waarde blijft los.
+		 * Return "id" geeft de opgeslagen waarde ongewijzigd terug, zonder de term op te halen.
+		 * Kan een term niet geladen worden (bijvoorbeeld omdat User Access Manager hem voor deze
+		 * bezoeker verbergt), dan blijft de opgeslagen waarde staan, net als bij ACFE. Zo valt het
+		 * thema nooit terug op "geen categorie".
 		 */
 		public function format_value( $value, $post_id, $field ) {
 			if ( empty( $value ) ) {
@@ -373,27 +375,20 @@ if ( ! class_exists( 'ACFEV_Field_Taxonomy_Terms' ) ) {
 			}
 
 			$is_array = is_array( $value );
-			$output   = array();
+			$values   = $is_array ? $value : array( $value );
 
-			foreach ( (array) $value as $v ) {
-				$term = $this->get_term_from_value( $v, $field );
-				if ( ! $term ) {
-					continue;
+			if ( 'object' === $field['return_format'] || 'name' === $field['return_format'] ) {
+				foreach ( $values as &$v ) {
+					$term = $this->get_term_from_value( $v, $field );
+					if ( ! $term ) {
+						continue;
+					}
+					$v = 'object' === $field['return_format'] ? $term : $term->name;
 				}
-				if ( 'object' === $field['return_format'] ) {
-					$output[] = $term;
-				} elseif ( 'name' === $field['return_format'] ) {
-					$output[] = $term->name;
-				} else {
-					$output[] = is_numeric( $v ) ? $v : (string) $term->term_id;
-				}
+				unset( $v );
 			}
 
-			if ( ! $is_array ) {
-				return $output ? reset( $output ) : null;
-			}
-
-			return $output;
+			return $is_array ? $values : reset( $values );
 		}
 	}
 
